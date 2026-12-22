@@ -1,10 +1,7 @@
 <?php
 require __DIR__ . '/config/database.php';
-$nbFormateurs = $pdo->query('SELECT COUNT(*) FROM formateurs')->fetchColumn();
-
 ?>
 
-<div class="kpi-value"><?= $nbFormateurs ?></div>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -38,19 +35,19 @@ $nbFormateurs = $pdo->query('SELECT COUNT(*) FROM formateurs')->fetchColumn();
 <!-- Chiffres clés -->
 <section class="kpis">
     <div class="kpi">
-        <div class="kpi-value">18</div>
+        <div class="kpi-value"><?= $pdo->query('SELECT COUNT(*) FROM apprenants')->fetchColumn();?></div>
         <div class="kpi-label">Apprenants</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">12</div>
+        <div class="kpi-value"><?= $pdo->query('SELECT COUNT(*) FROM sujets')->fetchColumn();?></div>
         <div class="kpi-label">Sujets de veille</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">25</div>
+        <div class="kpi-value"><?= $pdo->query('SELECT COUNT(*) FROM presentations')->fetchColumn();?></div>
         <div class="kpi-label">Présentations</div>
     </div>
     <div class="kpi">
-        <div class="kpi-value">14.3</div>
+        <div class="kpi-value"><?= $pdo->query('SELECT ROUND(AVG(note),2) FROM presentations')->fetchColumn();?></div>
         <div class="kpi-label">Note moyenne / 20</div>
     </div>
 </section>
