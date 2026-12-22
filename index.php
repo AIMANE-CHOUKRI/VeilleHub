@@ -1,3 +1,10 @@
+<?php
+require __DIR__ . '/config/database.php';
+$nbFormateurs = $pdo->query('SELECT COUNT(*) FROM formateurs')->fetchColumn();
+
+?>
+
+<div class="kpi-value"><?= $nbFormateurs ?></div>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

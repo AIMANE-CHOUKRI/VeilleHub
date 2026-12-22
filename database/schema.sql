@@ -53,7 +53,7 @@ CREATE TABLE sujets (
     id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
     titre VARCHAR(150) NOT NULL,
     categorie ENUM('front', 'back', 'bdd', 'outils', 'soft_skills'),
-    difficulte ENUM(1,2,3),
+    difficulte TINYINT CHECK (difficulte BETWEEN 1 AND 3),
     description TEXT,
     date_creation DATE DEFAULT (CURRENT_DATE),
     formateur_id INT NOT NULL,
