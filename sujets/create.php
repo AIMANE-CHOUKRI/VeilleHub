@@ -1,3 +1,45 @@
+<?php 
+require __DIR__ ."/../config/database.php";
+
+$erreurs = [];
+$titre = '';
+$categorie = '';
+$difficulte = '';
+$formateur_id = '';
+$description = '';
+$categories = ['front' => 'Front-End', 'back' => 'Back-End', 'bdd' => 'Base de données', 'outils' => 'Outils', 'soft_skills' => 'Soft skills'];
+
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+    $titre = trim($_POST['titre']);
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $description=$_POST['description'];
+    $formateur_id = (int) $_POST['formateur_id'];
+
+    if($titre === ''){
+        $erreurs[] = 'Le titre est obligatoire.';
+    }
+    if(!in_array($categorie, ['front','back','bdd','outils','soft_skills'])){
+        $erreurs[] = 'Merci de choisir une catégorie.';
+    }
+    if(!in_array($difficulte, [1,2,3])){
+        $erreurs[] = 'Merci de choisir une difficulté.';
+    }
+    if($formateur_id <= 0){
+        $erreurs[] = 'Merci de choisir un formateur.';
+    }
+
+    if(count($erreurs) === 0){
+        $pdo->exec("INSERT INTO sujets (titre, categorie, difficulte,description, formateur_id)
+        VALUES ('$titre','$categorie','$difficulte','$description','$formateur_id')");
+        header('Location: index.php?message=ajout');
+        exit;
+    }
+}
+$formateurs = $pdo->query('SELECT id, prenom, nom FROM formateurs ORDER BY nom')->fetchAll();
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -33,7 +75,9 @@
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>Le titre est obligatoire.</li>
+        <?php foreach($erreurs as $erreur): ?>
+            <?= $erreur; ?><br>
+        <?php endforeach; ?>
     </ul>
 </div>
 
@@ -42,7 +86,7 @@
     <form class="form" method="post" action="" novalidate>
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="" placeholder="Ex. Docker pour les débutants">
+            <input type="text" id="titre" name="titre" value="<?= htmlspecialchars($titre) ?>" placeholder="Ex. Docker pour les débutants">
         </div>
 
         <div class="form-row">
@@ -72,8 +116,9 @@
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
                 <option value="">— Choisir un formateur —</option>
-                <option value="1">Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach($formateurs as $formateur): ?>
+                    <option value="<?= $formateur['id'] ?>"><?= $formateur['prenom'] ?> <?= $formateur['nom'] ?></option>
+                <?php endforeach; ?>
             </select>
         </div>
 
