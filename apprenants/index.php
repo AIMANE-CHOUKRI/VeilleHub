@@ -1,3 +1,17 @@
+<?php
+require __DIR__ . "/../config/database.php";
+
+$id = 0;
+
+$apprenants = $pdo->query(
+    'SELECT apprenants.id, apprenants.prenom, apprenants.nom, apprenants.email, apprenants.classe FROM apprenants
+    ORDER BY apprenants.prenom'
+)->fetchAll();
+
+// $categories = ['front' => 'Front-End', 'back' => 'Back-End', 'bdd' => 'Base de données', 'outils' => 'Outils', 'soft_skills' => 'Soft skills'];
+// $difficulte = [1 => 'Facile', 2 => 'Moyen', 3 => 'Difficile'];
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,7 +59,26 @@
             </tr>
         </thead>
         <tbody>
+            <?php if(count($apprenants) === 0): ?>
+                <tr><td colspan="4" class="empty">Aucun apprenant pour le moment.</td></tr>
+            <?php endif; ?>
+
+            <?php foreach($apprenants as $apprenant): ?>
             <tr>
+                <td><?= htmlspecialchars($apprenant['nom']) ?></td>
+                <td><?= htmlspecialchars($apprenant['prenom']) ?></td>
+                <td><?= htmlspecialchars($apprenant['email']) ?></td>
+                <td><span class="badge"><?= htmlspecialchars($apprenant['classe']) ?></span></td>
+                <td class="actions">
+                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=<?= htmlspecialchars($apprenant['id']) ?>">Modifier</a>
+                    <form method="post" action="delete.php">
+                        <input type="hidden" name="id" value="<?= htmlspecialchars($apprenant['id']) ?>">
+                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            <?php endforeach; ?>
+            <!-- <tr>
                 <td>Idrissi</td>
                 <td>Salma</td>
                 <td>salma.idrissi@example.com</td>
@@ -57,8 +90,8 @@
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
-            </tr>
-            <tr>
+            </tr> -->
+            <!-- <tr>
                 <td>Amrani</td>
                 <td>Yassine</td>
                 <td>yassine.amrani@example.com</td>
@@ -70,7 +103,7 @@
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
-            </tr>
+            </tr> -->
         </tbody>
     </table>
 </section>

@@ -1,3 +1,40 @@
+<?php 
+require __DIR__ ."/../config/database.php";
+
+$erreurs = [];
+$nom = '';
+$prenom = '';
+$email = '';
+$classe = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+    $nom = trim($_POST['nom']);
+    $prenom = trim($_POST['prenom']);
+    $email = $_POST['email'];
+    $classe= trim($_POST['classe']);
+
+    if($nom === ''){
+        $erreurs[] = 'Le nom est obligatoire.';
+    }
+    if($prenom === ''){
+        $erreurs[] = 'Le prenom est obligatoire.';
+    }
+    if($email === ''){
+        $erreurs[] = "L'email est obligatoire.";
+    }
+    if($classe === ''){
+        $erreurs[] = 'La classe est obligatoire.';
+    }
+
+    if(count($erreurs) === 0){
+        $pdo->exec("INSERT INTO apprenants (nom, prenom, email, classe)
+        VALUES ('$nom','$prenom','$email','$classe')");
+        header('Location: index.php?message=ajout');
+        exit;
+    }
+}
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -33,7 +70,9 @@
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>L'adresse email n'est pas valide.</li>
+        <?php foreach($erreurs as $erreur): ?>
+            <?= $erreur; ?>    
+        <?php endforeach; ?>
     </ul>
 </div>
 
