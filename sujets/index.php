@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . "/../config/database.php";
 
+$id = 0;
+
 $sujets = $pdo->query(
     'SELECT sujets.id, sujets.titre, sujets.categorie, sujets.difficulte, formateurs.prenom, formateurs.nom FROM sujets
     JOIN formateurs ON formateurs.id = sujets.formateur_id ORDER BY
@@ -83,9 +85,9 @@ $difficulte = [1 => 'Facile', 2 => 'Moyen', 3 => 'Difficile'];
                     <?php endif; ?>
                     <td><?=htmlspecialchars($sujet['prenom'])?> <?=htmlspecialchars($sujet['nom']) ?></td>
                     <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=2">Modifier</a>
+                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=<?= htmlspecialchars($sujet['id']) ?>">Modifier</a>
                     <form method="post" action="delete.php">
-                        <input type="hidden" name="id" value="2">
+                        <input type="hidden" name="id" value="<?= htmlspecialchars($sujet['id']) ?>">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
