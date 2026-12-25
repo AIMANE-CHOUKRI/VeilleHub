@@ -1,3 +1,36 @@
+<?php 
+require __DIR__ ."/../config/database.php";
+$erreurs = [];
+$id = $_GET['id'];
+if ($_SERVER["REQUEST_METHOD"] === "POST"){
+    $titre = $_POST['titre'];
+    $categorie =  $_POST["categorie"];
+    $difficulte =  $_POST["difficulte"];
+    $description =  $_POST["description"];
+    $formateur_id = (int) $_POST["formateur_id"];
+    if($titre === ''){
+        $erreurs[] = 'Le titre est obligatoire.';
+    }
+    if($categorie ===''){
+        $erreurs[] = 'La categorie est obligatoire.';
+    }
+    if($description === ''){
+        $erreurs[] = 'la difficulte est obligatoire.';
+    }
+    if($formateur_id === 0) {
+         $erreurs[] = 'les formateurs sont obligatoires.';
+    }
+    if(count($erreurs) === 0){
+        $pdo->query("UPDATE sujets SET titre ='$titre', categorie ='$categorie', difficulte = '$difficulte', description ='$description', formateur_id='$formateur_id' WHERE id = $id");
+        header("location: index.php");
+        exit;
+    } 
+} 
+
+$sujet=$pdo->query("SELECT * FROM sujets WHERE id = $id")->fetch();
+$formateur=$pdo->query("SELECT id,nom,prenom FROM formateurs ORDER BY id")->fetchAll();
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,8 +47,8 @@
         <nav class="nav">
             <a href="../index.php">Statistiques</a>
             <a href="../sujets/index.php">Sujets</a>
-            <a href="../apprenants/index.php">Apprenants</a>
-            <a href="../presentations/index.php">Présentations</a>
+            <a href="../apprenants/index.html">Apprenants</a>
+            <a href="../presentations/index.html">Présentations</a>
         </nav>
     </div>
 </header>
@@ -40,30 +73,30 @@
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>
-        <input type="hidden" name="id" value="1">
+        <input type="hidden" name="id" value="<?= $id ?>">
 
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="Docker pour les débutants">
+            <input type="text" id="titre" name="titre" value="<?= htmlspecialchars($sujet['titre'])  ?>">
         </div>
 
         <div class="form-row">
             <div>
                 <label for="categorie">Catégorie</label>
                 <select id="categorie" name="categorie">
-                    <option value="front">Frontend</option>
-                    <option value="back">Backend</option>
-                    <option value="bdd">Base de données</option>
-                    <option value="outils" selected>Outils</option>
-                    <option value="soft_skills">Soft skills</option>
+                    <option value="front" <?= $sujet['categorie'] === 'front' ? 'selected' : '' ?>>Frontend</option>
+                    <option value="back" <?= $sujet['categorie'] === 'back' ? 'selected' : '' ?>>Backend</option>
+                    <option value="bdd" <?= $sujet['categorie'] === 'bdd' ? 'selected' : '' ?>>Base de données</option>
+                    <option value="outils" <?= $sujet['categorie'] === 'outils' ? 'selected' : '' ?>>Outils</option>
+                    <option value="soft_skills" <?= $sujet['categorie'] === 'soft_skills' ? 'selected' : '' ?>>Soft skills</option>
                 </select>
             </div>
             <div>
                 <label for="difficulte">Difficulté</label>
                 <select id="difficulte" name="difficulte">
-                    <option value="1" selected>1 · Facile</option>
-                    <option value="2">2 · Moyen</option>
-                    <option value="3">3 · Difficile</option>
+                    <option value="1" <?= $sujet['difficulte'] === 1 ? 'selected' : '' ?>>1 · Facile</option>
+                    <option value="2" <?= $sujet['difficulte'] === 2 ? 'selected' : '' ?>>2 · Moyen</option>
+                    <option value="3" <?= $sujet['difficulte'] === 3 ? 'selected' : '' ?>>3 · Difficile</option>
                 </select>
             </div>
         </div>
@@ -71,19 +104,20 @@
         <div>
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
-                <option value="1" selected>Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach($formateur as $format):?>
+                <option value="<?= $format['id'] ?>" <?= $format['id'] === $sujet['formateur_id'] ? 'selected' : '' ?>><?= htmlspecialchars($format['prenom']." ".$format['nom'])  ?></option>
+                <?php endforeach;?>
             </select>
         </div>
 
         <div>
             <label for="description">Description <span class="hint">(facultatif)</span></label>
-            <textarea id="description" name="description">Image, conteneur, docker run, docker ps, docker exec.</textarea>
+            <textarea id="description" name="description"><?= htmlspecialchars($sujet['description'])  ?></textarea>
         </div>
 
         <div class="form-actions">
             <button class="btn" type="submit">Enregistrer les modifications</button>
-            <a class="btn btn-light" href="../sujets/index.php">Annuler</a>
+            <a class="btn btn-light" href="../sujets/index.html">Annuler</a>
         </div>
     </form>
 </section>
